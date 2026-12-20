@@ -1,1 +1,670 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PLAGIARISME — E-Book Flipbook | Junaedi Salim</title>
 
+  <!-- Bootstrap 5 CSS -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --navy-cover: #112446;
+      --navy-deep: #0b1830;
+      --gold: #c69d3b;
+      --gold-soft: #dfc06c;
+      --paper: #fcfaf5;
+      --ink: #1e293b;
+      --muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      background: radial-gradient(circle at top, #1b2e52 0%, #0d1526 65%, #070c17 100%);
+      color: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      margin: 0;
+    }
+
+    .font-book {
+      font-family: "Cormorant Garamond", Georgia, serif;
+    }
+
+    /* Toolbar Atas */
+    .top-bar {
+      background: rgba(11, 24, 48, 0.92);
+      border-bottom: 1px solid rgba(198, 157, 59, 0.4);
+      backdrop-filter: blur(8px);
+      padding: 0.7rem 0;
+    }
+
+    .brand-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      color: var(--gold-soft);
+      letter-spacing: 0.22em;
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+
+    /* Area Panggung Buku */
+    .book-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem 1.5rem;
+      perspective: 2200px;
+    }
+
+    .book-viewport {
+      width: 100%;
+      max-width: 900px;
+      position: relative;
+      transform-style: preserve-3d;
+    }
+
+    /* Halaman Buku */
+    .page-card {
+      display: none;
+      width: 100%;
+      min-height: 600px;
+      background: var(--paper);
+      color: var(--ink);
+      border-radius: 6px 14px 14px 6px;
+      box-shadow:
+        -12px 0 24px rgba(0, 0, 0, 0.35),
+        0 25px 60px rgba(0, 0, 0, 0.5),
+        inset 14px 0 22px -16px rgba(17, 36, 70, 0.35);
+      border-left: 8px solid #162b52;
+      border-right: 1px solid #e2ddd0;
+      padding: 2.75rem 3rem;
+      position: relative;
+      transform-origin: left center;
+      backface-visibility: hidden;
+      overflow-y: auto;
+    }
+
+    .page-card.active {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Efek Flip 3D */
+    .page-card.flip-next {
+      animation: flipNext 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .page-card.flip-prev {
+      animation: flipPrev 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes flipNext {
+      0% {
+        opacity: 0.25;
+        transform: rotateY(22deg) translateX(28px) scale(0.98);
+      }
+      100% {
+        opacity: 1;
+        transform: rotateY(0deg) translateX(0) scale(1);
+      }
+    }
+
+    @keyframes flipPrev {
+      0% {
+        opacity: 0.25;
+        transform: rotateY(-22deg) translateX(-28px) scale(0.98);
+      }
+      100% {
+        opacity: 1;
+        transform: rotateY(0deg) translateX(0) scale(1);
+      }
+    }
+
+    /* Cover Page */
+    .page-cover {
+      background: linear-gradient(180deg, #13274b 0%, #0d1d38 100%);
+      color: #f8fafc;
+      border: 3px solid var(--gold);
+      border-left: 10px solid var(--gold);
+      text-align: center;
+      justify-content: center !important;
+      align-items: center;
+      padding: 3rem 2rem;
+    }
+
+    .cover-kicker {
+      font-size: 0.78rem;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: #d8dee9;
+      margin-bottom: 1.75rem;
+    }
+
+    .cover-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(2.8rem, 7vw, 4.6rem);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      line-height: 1.05;
+      color: #ffffff;
+      margin: 0;
+    }
+
+    .cover-rule {
+      width: 110px;
+      height: 2px;
+      background: var(--gold);
+      margin: 1.6rem auto;
+    }
+
+    .cover-subtitle {
+      font-size: 0.86rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #e2e8f0;
+      max-width: 680px;
+      line-height: 1.75;
+      margin: 0 auto 2.2rem;
+    }
+
+    .cover-tag {
+      font-size: 0.74rem;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      border-top: 1px solid rgba(198, 157, 59, 0.4);
+      padding-top: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .student-badge {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(223, 192, 108, 0.45);
+      border-radius: 10px;
+      padding: 0.85rem 1.25rem;
+      width: 100%;
+      max-width: 660px;
+      font-size: 0.86rem;
+    }
+
+    /* Styling Isi Bab */
+    .chapter-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    .page-card h2 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--navy-cover);
+      border-bottom: 1px solid #e4dfd2;
+      padding-bottom: 0.65rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .page-card h3 {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--navy-cover);
+      margin-top: 1.25rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .page-card p, .page-card li {
+      font-size: 0.96rem;
+      line-height: 1.8;
+    }
+
+    .gold-callout {
+      background: #f5efe1;
+      border-left: 3px solid var(--gold);
+      padding: 0.95rem 1.2rem;
+      border-radius: 0 8px 8px 0;
+      margin: 1rem 0;
+      font-size: 0.93rem;
+    }
+
+    .page-footer-num {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #e6e0d2;
+      padding-top: 0.75rem;
+      margin-top: 1.75rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .ref-item {
+      padding-left: 1.75rem;
+      text-indent: -1.75rem;
+      margin-bottom: 0.7rem;
+      font-size: 0.9rem !important;
+    }
+
+    /* Kontrol Navigasi Flip */
+    .flip-controls {
+      width: 100%;
+      max-width: 900px;
+      margin-top: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-gold {
+      background-color: var(--gold);
+      color: #0b1830;
+      border: none;
+      font-weight: 700;
+    }
+
+    .btn-gold:hover {
+      background-color: var(--gold-soft);
+      color: #0b1830;
+    }
+
+    .btn-gold:disabled {
+      opacity: 0.45;
+    }
+
+    /* Footer */
+    .site-footer {
+      background: var(--navy-deep);
+      border-top: 2px solid var(--gold);
+      padding: 1.25rem 0;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      margin-top: auto;
+    }
+
+    @media (max-width: 768px) {
+      .page-card {
+        padding: 1.65rem 1.35rem;
+        min-height: 520px;
+      }
+      .page-card h2 {
+        font-size: 1.6rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toolbar -->
+  <header class="top-bar">
+    <div class="container d-flex justify-content-between align-items-center gap-2 flex-wrap">
+      <div class="brand-title">PLAGIARISME</div>
+      <div class="d-flex align-items-center gap-2">
+        <select id="jumpSelect" class="form-select form-select-sm bg-dark text-light border-secondary" style="width: auto;">
+          <option value="0">Sampul</option>
+          <option value="1">Kata Pengantar</option>
+          <option value="2">Daftar Isi</option>
+          <option value="3">Bab 1: Anatomi Plagiarisme</option>
+          <option value="4">Bab 2: Plagiarisme & AI</option>
+          <option value="5">Bab 3: Dampak & Hukum</option>
+          <option value="6">Bab 4: Parafrase Etis</option>
+          <option value="7">Bab 5: Sitasi & Checklist</option>
+          <option value="8">Daftar Pustaka</option>
+        </select>
+        <button onclick="window.print()" class="btn btn-outline-light btn-sm">Cetak</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Panggung Flipbook -->
+  <main class="book-stage">
+    <div class="book-viewport" id="bookViewport">
+
+      <!-- Halaman 0: Cover -->
+      <section class="page-card page-cover active">
+        <div class="cover-kicker">E-Book Edukasi dan Referensi Akademik</div>
+        <h1 class="cover-title">PLAGIARISME</h1>
+        <div class="cover-rule"></div>
+        <p class="cover-subtitle">
+          Memahami, Mencegah, Mendeteksi, dan Menegakkan Integritas Akademik di Era Digital dan Artificial Intelligence
+        </p>
+        <div class="cover-tag">Academic Integrity · Digital Literacy</div>
+        <div class="student-badge">
+          <div class="row g-2 text-center text-md-start">
+            <div class="col-md-4"><span class="text-white-50 d-block small">Penyusun</span><strong class="text-white">Junaedi Salim</strong></div>
+            <div class="col-md-3"><span class="text-white-50 d-block small">NIM</span><strong class="text-white">2021212026030</strong></div>
+            <div class="col-md-5"><span class="text-white-50 d-block small">Program Studi & Kampus</span><strong class="text-white">S1 Bisnis Digital • ITB Visi Nusantara Bogor</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Halaman 1: Kata Pengantar -->
+      <section class="page-card">
+        <div>
+          <span class="chapter-tag">Bagian Awal</span>
+          <h2>Kata Pengantar</h2>
+          <p>
+            Puji dan syukur penulis panjatkan ke hadirat Tuhan Yang Maha Esa atas terselesaikannya e-book berjudul
+            <strong>Plagiarisme: Memahami, Mencegah, Mendeteksi, dan Menegakkan Integritas Akademik di Era Digital dan Artificial Intelligence</strong>.
+            Buku ini disusun sebagai bagian dari tugas mata kuliah <strong>Literasi Digital dan AI untuk Bisnis</strong> pada Program Studi S1 Bisnis Digital, ITB Visi Nusantara Bogor – Kampus Cileungsi.
+          </p>
+          <p>
+            Kemudahan akses informasi dan kecerdasan buatan (<em>Artificial Intelligence</em>/AI) mempercepat proses belajar dan perancangan bisnis digital, namun sekaligus memperbesar risiko pelanggaran integritas karya. E-book ini hadir sebagai panduan ringkas dan praktis agar mahasiswa mampu menghasilkan karya yang orisinal, etis, dan dapat dipertanggungjawabkan secara ilmiah.
+          </p>
+          <div class="text-end mt-4">
+            <div class="text-muted small">Cileungsi, Desember 2026</div>
+            <div class="font-book fs-4 fw-bold" style="color: var(--navy-cover);">Junaedi Salim</div>
+          </div>
+        </div>
+        <div class="page-footer-num">
+          <span>E-Book PLAGIARISME</span>
+          <span>Halaman 1</span>
+        </div>
+      </section>
+
+      <!-- Halaman 2: Daftar Isi -->
+      <section class="page-card">
+        <div>
+          <span class="chapter-tag">Navigasi Buku</span>
+          <h2>Daftar Isi</h2>
+          <div class="list-group list-group-flush">
+            <button type="button" class="list-group-item list-group-item-action bg-transparent d-flex justify-content-between" onclick="goToPage(1)"><span>Kata Pengantar</span><span class="text-muted">1</span></button>
+            <button type="button" class="list-group-item list-group-item-action bg-transparent d-flex justify-content-between" onclick="goToPage(3)"><span><strong>Bab 1:</strong> Mengenal Plagiarisme dan Anatomi Pelanggarannya</span><span class="text-muted">3</span></button>
+            <button type="button" class="list-group-item list-group-item-action bg-transparent d-flex justify-content-between" onclick="goToPage(4)"><span><strong>Bab 2:</strong> Plagiarisme di Era Kecerdasan Buatan (AI) & Bisnis Digital</span><span class="text-muted">4</span></button>
+            <button type="button" class="list-group-item list-group-item-action bg-transparent d-flex justify-content-between" onclick="goToPage(5)"><span><strong>Bab 3:</strong> Dampak Akademik, Hukum, dan Reputasi Bisnis</span><span class="text-muted">5</span></button>
+            <button type="button" class="list-group-item list-group-item-action bg-transparent d-flex justify-content-between" onclick="goToPage(6)"><span><strong>Bab 4:</strong> Alur Kerja Etis & Teknik Parafrase yang Benar</span><span class="text-muted">6</span></button>
+            <button type="button" class="list-group-item list-group-item-action bg-transparent d-flex justify-content-between" onclick="goToPage(7)"><span><strong>Bab 5:</strong> Panduan Sitasi, Deteksi Kemiripan, dan Checklist</span><span class="text-muted">7</span></button>
+            <button type="button" class="list-group-item list-group-item-action bg-transparent d-flex justify-content-between" onclick="goToPage(8)"><span>Daftar Pustaka</span><span class="text-muted">8</span></button>
+          </div>
+          <div class="gold-callout mt-4">
+            <strong>Tips membaca:</strong> Gunakan tombol <em>Sebelumnya / Selanjutnya</em> di bawah, tombol panah keyboard (<code>←</code> / <code>→</code>), atau geser layar di perangkat seluler untuk membalik halaman.
+          </div>
+        </div>
+        <div class="page-footer-num">
+          <span>E-Book PLAGIARISME</span>
+          <span>Halaman 2</span>
+        </div>
+      </section>
+
+      <!-- Halaman 3: Bab 1 -->
+      <section class="page-card">
+        <div>
+          <span class="chapter-tag">Bab 01</span>
+          <h2>Mengenal Plagiarisme dan Anatomi Pelanggarannya</h2>
+          <p>
+            Plagiarisme adalah perbuatan mengambil, menyalin, atau menggunakan ide, data, teks, kode program, maupun karya kreatif pihak lain dan menyajikannya seolah-olah sebagai karya sendiri tanpa atribusi yang layak (Neville, 2010). Permendiknas Nomor 17 Tahun 2010 menegaskan bahwa plagiat mencakup tindakan sengaja maupun tidak sengaja dalam memperoleh nilai karya ilmiah tanpa menyatakan sumber secara tepat.
+          </p>
+          <div class="gold-callout">
+            Integritas karya bertumpu pada <strong>kejujuran intelektual</strong>—menjaga ketelusuran bukti ilmiah bagi pembaca (Booth, Colomb, & Williams, 2016).
+          </div>
+          <h3>Jenis-Jenis Plagiarisme</h3>
+          <ol>
+            <li><strong>Plagiarisme Langsung (<em>Verbatim</em>):</strong> Menyalin kata demi kata tanpa tanda kutip dan rujukan.</li>
+            <li><strong>Plagiarisme Mozaik (<em>Patchwriting</em>):</strong> Menggabungkan potongan kalimat dari beberapa sumber dengan sedikit ubahan kata tanpa sitasi (Pecorari, 2008).</li>
+            <li><strong>Plagiarisme Ide:</strong> Mengambil kerangka berpikir atau model bisnis tanpa menyebut penggagasnya.</li>
+            <li><strong>Auto-Plagiarisme (<em>Self-Plagiarism</em>):</strong> Mengumpulkan ulang karya sendiri yang sudah pernah dinilai tanpa izin.</li>
+            <li><strong>Plagiarisme Kode & Aset Digital:</strong> Menyalin <em>script</em>, desain UI/UX, atau <em>dataset</em> berlisensi tanpa atribusi.</li>
+          </ol>
+          <p class="mb-0">
+            Faktor pemicu utamanya antara lain manajemen waktu yang kurang baik, catatan sumber tidak rapi, serta minimnya pemahaman aturan sitasi (Park, 2003).
+          </p>
+        </div>
+        <div class="page-footer-num">
+          <span>Bab 1 • Anatomi Plagiarisme</span>
+          <span>Halaman 3</span>
+        </div>
+      </section>
+
+      <!-- Halaman 4: Bab 2 -->
+      <section class="page-card">
+        <div>
+          <span class="chapter-tag">Bab 02</span>
+          <h2>Plagiarisme di Era Kecerdasan Buatan (AI) & Bisnis Digital</h2>
+          <p>
+            Kehadiran AI generatif seperti <em>Large Language Models</em> (LLM) mempercepat penyusunan draf, tetapi juga menghadirkan risiko ketidakjujuran akademik baru jika digunakan tanpa transparansi dan pengawasan manusia (UNESCO, 2023).
+          </p>
+          <h3>Tiga Risiko Utama</h3>
+          <div class="row g-2 my-2">
+            <div class="col-md-4">
+              <div class="p-3 rounded-3 border bg-white h-100">
+                <div class="fw-bold small mb-1" style="color: var(--navy-cover);">1. Halusinasi Referensi</div>
+                <p class="small text-muted mb-0">AI dapat mengarang nama penulis, jurnal, tahun, atau tautan DOI fiktif.</p>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="p-3 rounded-3 border bg-white h-100">
+                <div class="fw-bold small mb-1" style="color: var(--navy-cover);">2. Ilusi Orisinalitas</div>
+                <p class="small text-muted mb-0">Teks rapi secara bahasa namun generik dan dangkal pada studi kasus.</p>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="p-3 rounded-3 border bg-white h-100">
+                <div class="fw-bold small mb-1" style="color: var(--navy-cover);">3. Kebocoran Data</div>
+                <p class="small text-muted mb-0">Data klien atau rahasia dagang berisiko bocor saat diunggah ke AI publik.</p>
+              </div>
+            </div>
+          </div>
+          <h3>Prinsip Penggunaan AI yang Bertanggung Jawab</h3>
+          <ul>
+            <li>Posisikan AI sebagai asisten <em>brainstorming</em> dan penyunting, bukan pengganti analisis.</li>
+            <li>Verifikasi setiap angka, regulasi, dan kutipan langsung ke sumber primer.</li>
+            <li>Cantumkan catatan transparansi penggunaan AI bila diwajibkan dosen/kampus.</li>
+          </ul>
+        </div>
+        <div class="page-footer-num">
+          <span>Bab 2 • Plagiarisme & AI</span>
+          <span>Halaman 4</span>
+        </div>
+      </section>
+
+      <!-- Halaman 5: Bab 3 -->
+      <section class="page-card">
+        <div>
+          <span class="chapter-tag">Bab 03</span>
+          <h2>Dampak Akademik, Hukum, dan Reputasi Bisnis</h2>
+          <h3>3.1 Konsekuensi Akademik</h3>
+          <p>
+            Sesuai Permendiknas No. 17 Tahun 2010, sanksi plagiarisme diterapkan bertingkat: teguran, penurunan atau pembatalan nilai mata kuliah, pemberhentian status mahasiswa, hingga pencabutan gelar bila terbukti pada karya akhir.
+          </p>
+          <h3>3.2 Konsekuensi Hukum di Indonesia</h3>
+          <p>
+            Undang-Undang Nomor 28 Tahun 2014 tentang Hak Cipta melindungi hak moral dan ekonomi pencipta. Pelanggaran komersial atas teks, visual, kode perangkat lunak, atau konten digital dapat berujung pada gugatan perdata maupun sanksi pidana.
+          </p>
+          <h3>3.3 Dampak Reputasi Bisnis Digital</h3>
+          <p>
+            Dalam ekosistem digital yang transparan, penjiplakan konten kampanye atau aset produk dapat memicu <em>brand backlash</em> di media sosial, menurunkan kredibilitas di mata investor, serta menyebabkan <em>takedown</em> akun atau konten oleh platform.
+          </p>
+        </div>
+        <div class="page-footer-num">
+          <span>Bab 3 • Dampak & Hukum</span>
+          <span>Halaman 5</span>
+        </div>
+      </section>
+
+      <!-- Halaman 6: Bab 4 -->
+      <section class="page-card">
+        <div>
+          <span class="chapter-tag">Bab 04</span>
+          <h2>Alur Kerja Etis & Teknik Parafrase yang Benar</h2>
+          <p>
+            Mengganti beberapa kata dengan sinonim tanpa mengubah kerangka kalimat tetap tergolong <em>patchwriting</em> (Pecorari, 2008). Parafrase yang sah menuntut pemahaman inti gagasan lalu menyusunnya ulang dengan bahasa sendiri.
+          </p>
+          <h3>Empat Langkah Parafrase</h3>
+          <ol>
+            <li>Baca dan pahami inti argumen, metode, serta batasannya.</li>
+            <li>Tutup sumber, lalu tulis ulang menggunakan struktur kalimat sendiri.</li>
+            <li>Bandingkan kembali agar makna dan angka tetap akurat.</li>
+            <li>Sematkan sitasi penulis dan tahun secara konsisten.</li>
+          </ol>
+          <div class="gold-callout">
+            <p class="mb-2"><strong>Kurang tepat:</strong> <em>"Penggunaan AI dalam taktik marketing digital membuat bisnis dapat mempersonalisasi promo otomatis."</em></p>
+            <p class="mb-0"><strong>Lebih tepat:</strong> <em>"Melalui analisis otomatis terhadap pola interaksi pelanggan, teknologi AI membantu pelaku bisnis digital menyusun rekomendasi produk yang lebih relevan bagi tiap segmen (Nama Penulis, Tahun)."</em></p>
+          </div>
+        </div>
+        <div class="page-footer-num">
+          <span>Bab 4 • Parafrase Etis</span>
+          <span>Halaman 6</span>
+        </div>
+      </section>
+
+      <!-- Halaman 7: Bab 5 -->
+      <section class="page-card">
+        <div>
+          <span class="chapter-tag">Bab 05</span>
+          <h2>Panduan Sitasi, Deteksi Kemiripan, dan Checklist</h2>
+          <h3>5.1 Sitasi & Manajemen Referensi</h3>
+          <p>
+            Gunakan gaya sitasi konsisten seperti APA Edisi ke-7 (American Psychological Association, 2020) dan manfaatkan <strong>Zotero</strong> atau <strong>Mendeley</strong> agar daftar pustaka tersimpan rapi dan otomatis.
+          </p>
+          <h3>5.2 Membaca Skor Kemiripan</h3>
+          <p>
+            Angka <em>similarity index</em> pada Turnitin atau iThenticate bukan vonis otomatis plagiarisme. Yang dinilai dosen adalah keabsahan tanda kutip, ketepatan atribusi sumber, serta proporsi analisis orisinal.
+          </p>
+          <h3>5.3 Checklist Sebelum Mengumpulkan Tugas</h3>
+          <ul class="list-unstyled mt-2">
+            <li class="mb-2">☑ Semua kutipan langsung bertanda kutip dan bersumber.</li>
+            <li class="mb-2">☑ Ide, data, dan kerangka pihak ketiga sudah diparafrase serta disitasi.</li>
+            <li class="mb-2">☑ Daftar pustaka terverifikasi keasliannya (bebas halusinasi AI).</li>
+            <li class="mb-2">☑ Tidak ada daur ulang tugas lama tanpa izin dosen.</li>
+            <li>☑ Identitas <strong>Junaedi Salim (2021212026030)</strong> sudah tercantum benar.</li>
+          </ul>
+        </div>
+        <div class="page-footer-num">
+          <span>Bab 5 • Sitasi & Checklist</span>
+          <span>Halaman 7</span>
+        </div>
+      </section>
+
+      <!-- Halaman 8: Daftar Pustaka -->
+      <section class="page-card">
+        <div>
+          <span class="chapter-tag">Referensi</span>
+          <h2>Daftar Pustaka</h2>
+          <p class="ref-item">American Psychological Association. (2020). <em>Publication manual of the American Psychological Association</em> (7th ed.). American Psychological Association.</p>
+          <p class="ref-item">Booth, W. C., Colomb, G. G., & Williams, J. M. (2016). <em>The craft of research</em> (4th ed.). University of Chicago Press.</p>
+          <p class="ref-item">Kementerian Pendidikan Nasional Republik Indonesia. (2010). <em>Peraturan Menteri Pendidikan Nasional Nomor 17 Tahun 2010 tentang Pencegahan dan Penanggulangan Plagiat di Perguruan Tinggi</em>.</p>
+          <p class="ref-item">Neville, C. (2010). <em>The complete guide to referencing and avoiding plagiarism</em> (2nd ed.). Open University Press.</p>
+          <p class="ref-item">Park, C. (2003). In other (people's) words: Plagiarism by university students—literature and lessons. <em>Assessment & Evaluation in Higher Education</em>, 28(5), 471–488.</p>
+          <p class="ref-item">Pecorari, D. (2008). <em>Academic writing and plagiarism: A linguistic analysis</em>. Continuum.</p>
+          <p class="ref-item">Republik Indonesia. (2014). <em>Undang-Undang Nomor 28 Tahun 2014 tentang Hak Cipta</em>.</p>
+          <p class="ref-item">UNESCO. (2023). <em>Guidance for generative AI in education and research</em>. United Nations Educational, Scientific and Cultural Organization.</p>
+        </div>
+        <div class="page-footer-num">
+          <span>E-Book PLAGIARISME</span>
+          <span>Halaman 8</span>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Kontrol Flip -->
+    <div class="flip-controls">
+      <button id="prevBtn" class="btn btn-outline-light px-4 rounded-pill" onclick="changePage(-1)">
+        ← Sebelumnya
+      </button>
+      <div class="text-center">
+        <span id="pageIndicator" class="fw-semibold" style="color: var(--gold-soft);">Sampul (1 / 9)</span>
+      </div>
+      <button id="nextBtn" class="btn btn-gold px-4 rounded-pill" onclick="changePage(1)">
+        Selanjutnya →
+      </button>
+    </div>
+  </main>
+
+  <!-- Footer Nama & NIM -->
+  <footer class="site-footer text-center">
+    <div class="container">
+      <div class="fw-bold" style="color: var(--gold-soft); font-size: 1rem;">Junaedi Salim</div>
+      <div class="small">NIM: <strong class="text-white">2021212026030</strong> • S1 Bisnis Digital • ITB Visi Nusantara Bogor – Kampus Cileungsi</div>
+    </div>
+  </footer>
+
+  <script>
+    const pages = document.querySelectorAll(".page-card");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const pageIndicator = document.getElementById("pageIndicator");
+    const jumpSelect = document.getElementById("jumpSelect");
+    const viewport = document.getElementById("bookViewport");
+
+    let current = 0;
+
+    function updateUI() {
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === pages.length - 1;
+      jumpSelect.value = current;
+      const label = current === 0 ? "Sampul" : `Halaman ${current}`;
+      pageIndicator.textContent = `${label} (${current + 1} / ${pages.length})`;
+    }
+
+    function showPage(index, direction) {
+      if (index < 0 || index >= pages.length || index === current) return;
+
+      pages[current].classList.remove("active", "flip-next", "flip-prev");
+      current = index;
+      const target = pages[current];
+      target.classList.add("active");
+      void target.offsetWidth;
+      target.classList.add(direction >= 0 ? "flip-next" : "flip-prev");
+
+      updateUI();
+      viewport.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function changePage(step) {
+      showPage(current + step, step);
+    }
+
+    function goToPage(index) {
+      showPage(index, index >= current ? 1 : -1);
+    }
+
+    jumpSelect.addEventListener("change", (e) => {
+      goToPage(parseInt(e.target.value, 10));
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") changePage(1);
+      if (e.key === "ArrowLeft") changePage(-1);
+    });
+
+    let touchStartX = 0;
+    viewport.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    viewport.addEventListener("touchend", (e) => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 55) {
+        changePage(diff < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+
+    updateUI();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
